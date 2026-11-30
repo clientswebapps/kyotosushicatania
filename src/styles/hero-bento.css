@@ -1,6 +1,6 @@
 /* ==========================================================================
-   KYOTO SUSHI CATANIA — Bento Hero Stylesheet (Bento Redesign & Comments)
-   Modern, glassmorphic layout mirroring user screenshot layout
+   KYOTO SUSHI CATANIA — Asymmetric Editorial Bento Hero (Option 1)
+   Tall spotlight stage on the left, curated promo & daily pick stack on right
    ========================================================================== */
 
 /* --- Hero Section Container --- */
@@ -10,10 +10,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: 
-    linear-gradient(180deg, rgba(5, 5, 6, 0.45) 0%, rgba(5, 5, 6, 0.65) 100%),
-    url('/images/bg-leaves.avif') center/cover no-repeat;
-  padding: 160px 24px 85px 24px; /* More top padding for navbar clearance, narrower side paddings */
+  background-color: var(--color-hero-bg);
+  background-image:
+    radial-gradient(ellipse 80% 60% at 50% 45%, transparent 0%, rgba(5, 5, 6, 0.55) 100%);
+  padding: 136px 24px 112px 24px; /* 8px grid: clears 104px floating navbar + 80px wave cutout */
   overflow: hidden;
   box-sizing: border-box;
 }
@@ -23,39 +23,38 @@
   font-weight: 700;
 }
 
-/* Background grid pattern */
+/* Subtle ambient brand glows above corner leaves */
 .hero-bento-section::before {
   content: '';
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background-image: 
-    radial-gradient(circle at 20% 30%, rgba(243, 192, 22, 0.04) 0%, transparent 50%),
-    radial-gradient(circle at 80% 70%, rgba(200, 16, 46, 0.03) 0%, transparent 50%);
+  inset: 0;
+  background-image:
+    radial-gradient(circle at 18% 28%, rgba(243, 192, 22, 0.05) 0%, transparent 48%),
+    radial-gradient(circle at 82% 72%, rgba(200, 16, 46, 0.04) 0%, transparent 48%);
   pointer-events: none;
   z-index: 1;
 }
 
-/* --- Bento Grid Container --- */
+/* --- Bento Grid Container (Asymmetric 2-Column Editorial Layout) --- */
 .hero-bento-grid {
   position: relative;
   z-index: 10;
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
-  grid-gap: 20px;
+  grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 24px;
   max-width: 1200px;
   width: 100%;
   margin: 0 auto;
   padding: 0;
+  align-items: stretch;
   box-sizing: border-box;
 }
 
 /* --- Bento Card Base --- */
 .bento-card {
   position: relative;
-  background: rgba(14, 14, 16, 0.65);
+  background: var(--color-hero-card-bg);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: none;
@@ -67,22 +66,23 @@
   flex-direction: column;
   justify-content: space-between;
   transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), filter 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-  clip-path: url(#wavy-bento-clip); /* Cutout theme: shallower wiggly paper clip-path for bento grid elements */
-  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.3));
+  clip-path: url(#wavy-bento-clip);
+  filter: drop-shadow(0 8px 24px rgba(0, 0, 0, 0.4));
 }
 
 .bento-card:hover {
   transform: translateY(-2px);
-  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.5))
-          drop-shadow(0 0 8px rgba(243, 192, 22, 0.12));
+  filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55))
+          drop-shadow(0 0 8px rgba(243, 192, 22, 0.14));
 }
 
-/* --- Hero Welcome Slides Card (Row 1 - Full Width) --- */
+/* --- Left Stage: Hero Welcome Slides (Spans Full Height of Right Stack) --- */
 .bento-card--hero-slides {
-  grid-column: 1 / -1; /* Spans full width on desktop */
-  height: 280px;
-  background-color: #0d0d0e;
-  border: none;
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  min-height: 544px;
+  padding: 40px;
+  background-color: var(--color-hero-card-solid);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -92,10 +92,7 @@
 
 .hero-slide-bg-media {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  inset: 0;
   z-index: 1;
   pointer-events: none;
 }
@@ -106,22 +103,59 @@
   object-fit: cover;
 }
 
+.hero-slide-media--promo {
+  filter: brightness(0.36);
+}
+
 .hero-slide-media-overlay {
   position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  background: linear-gradient(90deg, rgba(5, 5, 6, 0.85) 0%, rgba(14, 14, 16, 0.4) 100%);
+  inset: 0;
+  background:
+    linear-gradient(180deg, var(--color-hero-overlay-top) 0%, var(--color-hero-overlay-mid) 48%, var(--color-hero-overlay-bottom) 100%),
+    linear-gradient(90deg, rgba(13, 13, 13, 0.72) 0%, transparent 72%);
+}
+
+.promo-slide-media-overlay {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(200, 16, 46, 0.16) 0%, rgba(13, 13, 13, 0.72) 100%);
+}
+
+.hero-slide__kanji-watermark {
+  position: absolute;
+  top: 32px;
+  right: 32px;
+  z-index: 2;
+  font-family: var(--font-japanese);
+  font-size: 72px;
+  line-height: 1.05;
+  writing-mode: vertical-rl;
+  color: var(--color-hero-text);
+  opacity: 0.08;
+  pointer-events: none;
+  user-select: none;
 }
 
 .hero-slide-content {
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 32px;
   height: 100%;
   position: relative;
   z-index: 10;
+}
+
+.hero-slide__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.hero-slide__main {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
 }
 
 .hero-slide__tagline {
@@ -131,9 +165,9 @@
   text-transform: uppercase;
   letter-spacing: 3px;
   color: var(--color-brand-gold);
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 12px;
 }
 
 .hero-slide__tagline::after {
@@ -141,79 +175,109 @@
   display: block;
   width: 40px;
   height: 1px;
-  background: rgba(243, 192, 22, 0.3);
+  background: var(--color-brand-gold-glow);
 }
 
 .hero-slide__title {
-  font-family: var(--font-display);
-  font-size: 38px;
-  font-weight: 400;
-  color: #ffffff;
-  margin: 10px 0 6px 0;
+  font-family: var(--font-heading);
+  font-size: clamp(36px, 4.2vw, 56px);
+  font-weight: 500;
+  color: var(--color-white);
+  margin: 0 0 12px 0;
   letter-spacing: -0.5px;
-  line-height: 1.2;
+  line-height: 1.08;
+  text-shadow: 0 2px 16px rgba(0, 0, 0, 0.45);
 }
 
 .hero-slide__subtitle {
   font-family: var(--font-body);
-  font-size: 14px;
-  color: rgba(245, 240, 232, 0.7);
-  line-height: 1.5;
-  margin: 0 0 20px 0;
-  max-width: 80%;
+  font-size: 15px;
+  color: var(--color-hero-text-muted);
+  line-height: 1.6;
+  margin: 0 0 28px 0;
+  max-width: 500px;
 }
 
 .hero-slide__footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: auto;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.hero-slide__actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
 
 .hero-slide__cta {
   background: var(--color-brand-gold);
-  color: #050506;
+  color: var(--color-hero-ink-dark);
   font-family: var(--font-body);
   font-size: 12px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 1.5px;
-  padding: 10px 24px;
-  border-radius: 6px;
+  padding: 12px 24px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-brand-gold);
   text-decoration: none;
-  transition: all 0.3s ease;
-  box-shadow: 0 4px 15px rgba(243, 192, 22, 0.2);
+  transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  box-shadow: 0 4px 16px rgba(243, 192, 22, 0.22);
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+  gap: 8px;
 }
 
 .hero-slide__cta:hover {
   transform: translateY(-1px);
-  box-shadow: 0 6px 20px rgba(243, 192, 22, 0.35);
-  background: #ffffff;
+  box-shadow: 0 8px 24px rgba(243, 192, 22, 0.35);
+  background: var(--color-white);
+  border-color: var(--color-white);
 }
 
-/* --- Promotions Card (Row 2 - Left) --- */
+.hero-slide__cta--secondary {
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--color-white);
+  border-color: var(--color-hero-surface-hover);
+  box-shadow: none;
+}
+
+.hero-slide__cta--secondary:hover {
+  background: var(--color-white);
+  color: var(--color-hero-ink-dark);
+  border-color: var(--color-white);
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+/* --- Right Top: Promotions Card --- */
 .bento-card--promotions {
-  height: 330px;
-  background: linear-gradient(135deg, rgba(200, 16, 46, 0.12) 0%, rgba(14, 14, 16, 0.7) 100%);
-  border: none;
+  grid-column: 2;
+  grid-row: 1;
+  min-height: 256px;
+  background: linear-gradient(135deg, rgba(200, 16, 46, 0.14) 0%, var(--color-hero-card-bg) 100%);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
 }
 
 .bento-card--promotions:hover {
-  filter: drop-shadow(0 12px 30px rgba(0, 0, 0, 0.5))
-          drop-shadow(0 0 8px rgba(200, 16, 46, 0.15));
+  filter: drop-shadow(0 16px 36px rgba(0, 0, 0, 0.55))
+          drop-shadow(0 0 8px rgba(200, 16, 46, 0.18));
 }
 
 .promo-slide {
+  position: relative;
+  z-index: 10;
   height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 16px;
 }
 
 .promo-slide__header {
@@ -221,11 +285,12 @@
   justify-content: space-between;
   align-items: flex-start;
   gap: 16px;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.75);
 }
 
 .promo-slide__badge {
   background: var(--color-brand-red);
-  color: #ffffff;
+  color: var(--color-white);
   font-family: var(--font-body);
   font-size: 10px;
   font-weight: 700;
@@ -237,27 +302,32 @@
 }
 
 .promo-slide__title {
-  font-family: var(--font-display);
-  font-size: 26px;
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 600;
   color: var(--color-brand-gold);
-  margin: 12px 0 6px 0;
-  line-height: 1.2;
+  margin: 12px 0 8px 0;
+  line-height: 1.15;
 }
 
 .promo-slide__desc {
   font-family: var(--font-body);
   font-size: 13.5px;
-  color: rgba(245, 240, 232, 0.75);
+  color: var(--color-hero-text-muted);
   margin: 0;
   line-height: 1.5;
-  max-width: 95%;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .promo-slide__footer {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 12px;
+  gap: 12px;
+  margin-top: auto;
 }
 
 .promo-slide__btn {
@@ -265,84 +335,59 @@
   align-items: center;
   gap: 8px;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  color: #ffffff;
+  border: 1px solid var(--color-hero-surface-hover);
+  color: var(--color-white);
   font-family: var(--font-body);
   font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 1px;
   padding: 8px 16px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
   text-decoration: none;
 }
 
 .promo-slide__btn:hover {
-  background: #ffffff;
-  color: #050506;
-  border-color: #ffffff;
+  background: var(--color-white);
+  color: var(--color-hero-ink-dark);
+  border-color: var(--color-white);
 }
 
 .promo-dots {
   display: flex;
-  gap: 6px;
+  align-items: center;
+  gap: 8px;
 }
 
 .promo-dot {
-  width: 6px;
-  height: 6px;
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
+  background: rgba(255, 255, 255, 0.28);
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: width 0.25s ease, background-color 0.25s ease, border-radius 0.25s ease;
+}
+
+.promo-dot:hover {
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .promo-dot--active {
   background: var(--color-brand-gold);
-  width: 16px;
-  border-radius: 3px;
+  width: 20px;
+  border-radius: 4px;
 }
 
-.promo-empty-state {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
-  height: 100%;
-  padding: 20px;
-  box-sizing: border-box;
-  gap: 12px;
-}
-
-.promo-empty-icon {
-  color: var(--color-brand-gold);
-  opacity: 0.8;
-}
-
-.promo-empty-title {
-  font-family: var(--font-display);
-  font-size: 20px;
-  color: #ffffff;
-  margin: 0;
-}
-
-.promo-empty-text {
-  font-family: var(--font-body);
-  font-size: 13px;
-  color: rgba(245, 240, 232, 0.55);
-  line-height: 1.5;
-  margin: 0;
-  max-width: 90%;
-}
-
-/* --- Chef's Recommendation Card (Row 2 - Right) --- */
+/* --- Right Bottom: Chef's Recommendation Card --- */
 .bento-card--recommendation {
-  height: 330px;
-  background: rgba(14, 14, 16, 0.75);
-  border: none;
+  grid-column: 2;
+  grid-row: 2;
+  min-height: 264px;
+  background: var(--color-hero-card-bg);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -353,14 +398,16 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-  padding-bottom: 10px;
+  gap: 12px;
+  border-bottom: 1px solid var(--color-hero-surface-border);
+  padding-bottom: 12px;
 }
 
 .recommendation-header h2 {
-  font-family: var(--font-display);
-  font-size: 20px;
-  color: #ffffff;
+  font-family: var(--font-heading);
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--color-white);
   margin: 0;
   display: flex;
   align-items: center;
@@ -369,29 +416,31 @@
 
 .recommendation-header h2 svg {
   color: var(--color-brand-gold);
+  flex-shrink: 0;
 }
 
 .btn-shuffle-recommendation {
   background: transparent;
-  border: 1px solid rgba(243, 192, 22, 0.3);
+  border: 1px solid rgba(243, 192, 22, 0.35);
   color: var(--color-brand-gold);
   font-family: var(--font-body);
   font-size: 10px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   padding: 6px 12px;
-  border-radius: 4px;
+  border-radius: 6px;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: background-color 0.2s ease, color 0.2s ease;
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
+  flex-shrink: 0;
 }
 
 .btn-shuffle-recommendation:hover {
   background: var(--color-brand-gold);
-  color: #050506;
+  color: var(--color-hero-ink-dark);
 }
 
 .recommendation-body {
@@ -403,39 +452,40 @@
 
 .recommendation-info {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  height: 100%;
-  gap: 6px;
+  gap: 8px;
 }
 
 .recommendation-badge {
   font-family: var(--font-body);
-  font-size: 9px;
+  font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.2px;
   color: var(--color-brand-gold);
-  background: rgba(243, 192, 22, 0.08);
-  padding: 3px 8px;
+  background: var(--color-brand-gold-subtle);
+  padding: 4px 8px;
   border-radius: 4px;
-  align-self: flex-start;
+  display: inline-block;
 }
 
 .recommendation-name {
-  font-family: var(--font-display);
-  font-size: 22px;
-  color: #ffffff;
-  margin: 2px 0;
-  line-height: 1.2;
+  font-family: var(--font-heading);
+  font-size: 24px;
+  font-weight: 600;
+  color: var(--color-white);
+  margin: 4px 0 2px 0;
+  line-height: 1.15;
 }
 
 .recommendation-rating {
   display: flex;
   align-items: center;
   gap: 6px;
-  margin: 2px 0;
+  margin-top: 2px;
 }
 
 .recommendation-stars {
@@ -451,13 +501,13 @@
 .recommendation-rating-val {
   font-family: var(--font-body);
   font-size: 11px;
-  color: rgba(245, 240, 232, 0.5);
+  color: var(--color-hero-text-subtle);
 }
 
 .recommendation-desc {
   font-family: var(--font-body);
   font-size: 13px;
-  color: rgba(245, 240, 232, 0.65);
+  color: var(--color-hero-text-muted);
   line-height: 1.45;
   margin: 0;
   display: -webkit-box;
@@ -470,9 +520,9 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 4px;
-  border-top: 1px solid rgba(255, 255, 255, 0.04);
-  padding-top: 10px;
+  gap: 12px;
+  border-top: 1px solid var(--color-hero-surface-border);
+  padding-top: 12px;
 }
 
 .recommendation-price {
@@ -487,36 +537,35 @@
   align-items: center;
   gap: 6px;
   background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  color: #ffffff;
+  border: 1px solid var(--color-hero-surface-border);
+  color: var(--color-white);
   font-family: var(--font-body);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.5px;
+  letter-spacing: 0.6px;
   padding: 8px 14px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   cursor: pointer;
-  transition: all 0.3s ease;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
   text-decoration: none;
 }
 
 .recommendation-cta:hover {
-  background: #ffffff;
-  color: #050506;
-  border-color: #ffffff;
+  background: var(--color-white);
+  color: var(--color-hero-ink-dark);
+  border-color: var(--color-white);
 }
 
 .recommendation-img-container {
-  position: relative; /* anchor for rec-img-spinner absolute rings */
-  width: 105px;
-  height: 105px;
-  border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.08);
+  position: relative;
+  width: 104px;
+  height: 104px;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--color-hero-surface-border);
   overflow: hidden;
   flex-shrink: 0;
-  /* Placeholder shown while image loads — prevents white flash */
-  background: rgba(20, 20, 22, 0.8);
+  background: var(--color-hero-card-solid);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -527,11 +576,9 @@
   height: 100%;
   object-fit: cover;
   transition: transform 0.4s ease;
-  /* Prevent broken-icon flash during src swap */
   color: transparent;
 }
 
-/* Logo fallback: contain + padding so it isn't stretched */
 .recommendation-img--logo {
   object-fit: contain;
   padding: 12px;
@@ -539,7 +586,6 @@
   filter: brightness(0.9);
 }
 
-/* Keep image in DOM but invisible while loading so onLoad fires */
 .recommendation-img--hidden {
   opacity: 0;
   position: absolute;
@@ -552,7 +598,6 @@
 
 /* ==========================================================================
    Bento Card Spinner — full-card branded spinner for promo & menu loading
-   Centred inside the card, no dark overlay (card itself is dark)
    ========================================================================== */
 
 .bento-card-spinner {
@@ -562,7 +607,6 @@
   align-items: center;
   justify-content: center;
   flex: 1;
-  gap: 0;
   min-height: 120px;
 }
 
@@ -590,7 +634,7 @@
 
 .bento-card-spinner__kanji {
   position: absolute;
-  font-family: var(--font-display);
+  font-family: var(--font-japanese);
   font-size: 16px;
   color: var(--color-brand-gold);
   line-height: 1;
@@ -608,21 +652,12 @@
   font-weight: 600;
   letter-spacing: 2.5px;
   text-transform: uppercase;
-  color: rgba(245, 240, 232, 0.5);
+  color: var(--color-hero-text-subtle);
   white-space: nowrap;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .bento-card-spinner__ring--gold,
-  .bento-card-spinner__ring--red {
-    animation: none;
-    opacity: 0.5;
-  }
 }
 
 /* ==========================================================================
    Mini Branded Spinner — inside the recommendation image container
-   Scaled-down version of the hero-video-spinner
    ========================================================================== */
 
 .rec-img-spinner {
@@ -657,27 +692,17 @@
   animation: hero-spin-ccw 1.5s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* Reuses the same keyframes defined for hero-video-spinner */
-
 .rec-img-spinner__kanji {
   position: absolute;
-  font-family: var(--font-display);
+  font-family: var(--font-japanese);
   font-size: 11px;
   color: var(--color-brand-gold);
   line-height: 1;
   user-select: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .rec-img-spinner__ring--gold,
-  .rec-img-spinner__ring--red {
-    animation: none;
-    opacity: 0.5;
-  }
-}
-
 /* ==========================================================================
-   Branded Video-Loading Spinner — matches Kyō-To loading screen design
+   Branded Video-Loading Spinner
    ========================================================================== */
 
 .hero-video-spinner {
@@ -689,14 +714,13 @@
   align-items: center;
   justify-content: center;
   gap: 20px;
-  background: rgba(5, 5, 6, 0.82);
+  background: var(--color-hero-spinner-backdrop);
   backdrop-filter: blur(4px);
   -webkit-backdrop-filter: blur(4px);
   border-radius: inherit;
   pointer-events: none;
 }
 
-/* Shared ring base */
 .hero-video-spinner__ring {
   position: absolute;
   width: 72px;
@@ -705,14 +729,12 @@
   border: 3px solid transparent;
 }
 
-/* Gold outer arc — clockwise */
 .hero-video-spinner__ring--gold {
   border-top-color: var(--color-brand-gold);
   border-right-color: var(--color-brand-gold);
   animation: hero-spin-cw 1.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
 }
 
-/* Red inner arc — counter-clockwise, slightly smaller */
 .hero-video-spinner__ring--red {
   width: 56px;
   height: 56px;
@@ -729,26 +751,20 @@
   to { transform: rotate(-360deg); }
 }
 
-/* Kanji character centred inside the rings */
 .hero-video-spinner__kanji {
-  position: relative; /* sits above the absolute rings */
-  font-family: var(--font-display);
-  font-size: 22px;
-  color: var(--color-brand-gold);
-  line-height: 1;
-  /* vertically centre within the 72px ring area */
-  margin-top: 60px; /* push down so the label sits below */
-  /* Actually, use absolute positioning for precise centre */
   position: absolute;
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  font-family: var(--font-japanese);
+  font-size: 22px;
+  color: var(--color-brand-gold);
+  line-height: 1;
   margin: 0;
   pointer-events: none;
   user-select: none;
 }
 
-/* Label text below rings */
 .hero-video-spinner__label {
   position: absolute;
   bottom: 28px;
@@ -759,17 +775,8 @@
   font-weight: 600;
   letter-spacing: 3px;
   text-transform: uppercase;
-  color: rgba(245, 240, 232, 0.6);
+  color: var(--color-hero-text-subtle);
   white-space: nowrap;
-}
-
-/* Reduced motion — remove ring spin, keep label */
-@media (prefers-reduced-motion: reduce) {
-  .hero-video-spinner__ring--gold,
-  .hero-video-spinner__ring--red {
-    animation: none;
-    opacity: 0.5;
-  }
 }
 
 /* Wavy Section Divider */
@@ -790,57 +797,187 @@
 }
 
 /* ==========================================================================
-   Responsive Breakpoints
+   Reduced Motion Accessibility
    ========================================================================== */
-
-/* --- Tablets & Small Desktops (Stack to 1 column) --- */
-@media (max-width: 992px) {
-  .hero-bento-section {
-    padding: 100px 16px 60px 16px;
-  }
-  
-  .hero-bento-grid {
-    grid-template-columns: 1fr;
-    grid-gap: 16px;
-    padding: 0;
+@media (prefers-reduced-motion: reduce) {
+  .bento-card,
+  .hero-slide__cta,
+  .promo-slide__btn,
+  .promo-dot,
+  .btn-shuffle-recommendation,
+  .recommendation-cta,
+  .recommendation-img {
+    transition: none !important;
   }
 
-  .bento-card {
-    height: auto !important;
-    min-height: 220px;
-    grid-column: auto !important;
+  .bento-card:hover,
+  .hero-slide__cta:hover,
+  .recommendation-img-container:hover .recommendation-img {
+    transform: none !important;
   }
 
-  .bento-card--hero-slides {
-    min-height: 250px;
-  }
-
-  .bento-card--promotions {
-    min-height: 240px;
-  }
-
-  .hero-slide__title {
-    font-size: 28px;
+  .bento-card-spinner__ring--gold,
+  .bento-card-spinner__ring--red,
+  .rec-img-spinner__ring--gold,
+  .rec-img-spinner__ring--red,
+  .hero-video-spinner__ring--gold,
+  .hero-video-spinner__ring--red {
+    animation: none;
+    opacity: 0.5;
   }
 }
 
-/* --- Mobile phones --- */
+/* ==========================================================================
+   Responsive Breakpoints
+   ========================================================================== */
+
+/* --- Tablets & Small Laptops (Hero spans top row, Promo & Pick side-by-side) --- */
+@media (max-width: 992px) {
+  .hero-bento-section {
+    padding: 128px 24px 96px 24px;
+  }
+
+  .hero-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto;
+    gap: 16px;
+  }
+
+  .bento-card--hero-slides {
+    grid-column: 1 / -1;
+    grid-row: auto;
+    min-height: 400px;
+    padding: 32px;
+  }
+
+  .bento-card--promotions,
+  .bento-card--recommendation {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 256px;
+  }
+
+  .hero-slide__kanji-watermark {
+    font-size: 56px;
+    top: 24px;
+    right: 24px;
+  }
+}
+
+/* --- Mobile Landscape & Large Phones (Single Column Stack) --- */
+@media (max-width: 768px) {
+  .hero-bento-section {
+    padding: 112px 16px 88px 16px;
+  }
+
+  .hero-bento-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .bento-card {
+    padding: 24px;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .bento-card--hero-slides {
+    min-height: 368px;
+    padding: 24px;
+  }
+
+  .bento-card--promotions {
+    min-height: 216px;
+  }
+
+  .bento-card--recommendation {
+    min-height: auto;
+  }
+
+  .hero-slide__title {
+    font-size: 36px;
+  }
+
+  .hero-slide__subtitle {
+    font-size: 14px;
+    max-width: 100%;
+    margin-bottom: 24px;
+  }
+
+  .hero-slide__cta {
+    min-height: 44px;
+    padding: 12px 20px;
+  }
+
+  .btn-shuffle-recommendation {
+    min-height: 36px;
+    padding: 8px 12px;
+  }
+
+  .hero-bento-wave-cutout svg {
+    height: 64px;
+  }
+}
+
+/* --- Small Mobile Phones (≤ 480px) --- */
 @media (max-width: 480px) {
   .hero-bento-section {
-    padding: 90px 12px 40px 12px;
+    padding: 104px 16px 72px 16px;
   }
 
   .bento-card {
     padding: 20px;
-    border-radius: 16px;
+  }
+
+  .bento-card--hero-slides {
+    min-height: 352px;
+    padding: 24px 20px;
+  }
+
+  .hero-slide__kanji-watermark {
+    font-size: 44px;
+    top: 20px;
+    right: 20px;
+  }
+
+  .hero-slide__tagline {
+    font-size: 10px;
+    letter-spacing: 2px;
+  }
+
+  .hero-slide__tagline::after {
+    width: 24px;
   }
 
   .hero-slide__title {
-    font-size: 24px;
+    font-size: 32px;
+  }
+
+  .hero-slide__actions {
+    width: 100%;
+  }
+
+  .hero-slide__cta {
+    flex: 1 1 auto;
+    font-size: 11px;
+    padding: 12px 16px;
   }
 
   .promo-slide__title {
+    font-size: 24px;
+  }
+
+  .recommendation-header h2 {
     font-size: 20px;
+  }
+
+  .recommendation-name {
+    font-size: 20px;
+  }
+
+  .recommendation-img-container {
+    width: 88px;
+    height: 88px;
   }
 
   .hero-bento-wave-cutout svg {

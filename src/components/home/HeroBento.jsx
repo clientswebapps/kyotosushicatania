@@ -1,8 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
 import { Link } from 'react-router-dom';
-import { Star, Award, Compass, RefreshCw, ChevronRight, Gift } from 'lucide-react';
+import { Star, Award, RefreshCw, ChevronRight } from 'lucide-react';
 import { useCollection } from '../../hooks/useFirestore';
 import { generateRoundWavyPath } from '../../utils/wavyPath';
+import CornerLeaves from '../common/CornerLeaves';
 import '../../styles/hero-bento.css';
 
 // Fallback Welcome Slides (Hero Settings) if database is empty
@@ -141,11 +142,11 @@ const formatPrice = (price, price6) => {
 };
 
 export default function HeroBento() {
-  // 1. Fetch Welcome Slides (Row 1 - Full Width)
+  // 1. Fetch Welcome Slides (Left Stage - capped at 3 active slides)
   const { data: dbSlides, loading: slidesLoading } = useCollection('heroSlides', {
     realtime: true,
   });
-  const slides = dbSlides?.filter(slide => slide.active !== false) || [];
+  const slides = (dbSlides?.filter(slide => slide.active !== false) || []).slice(0, 3);
   const activeSlides = slides.length > 0 ? slides : fallbackSlides;
   const [currentSlideIndex, setCurrentSlideIndex] = useState(0);
 
@@ -222,8 +223,10 @@ export default function HeroBento() {
   // Track image loading state to show spinner while new image fetches
   const [imgLoading, setImgLoading] = useState(true);
 
-  const activeSlide = activeSlides[currentSlideIndex];
-  const activePromo = activePromotions[currentPromoIndex];
+  const safeSlideIndex = activeSlides.length > 0 ? currentSlideIndex % activeSlides.length : 0;
+  const safePromoIndex = activePromotions.length > 0 ? currentPromoIndex % activePromotions.length : 0;
+  const activeSlide = activeSlides[safeSlideIndex];
+  const activePromo = activePromotions[safePromoIndex];
   const isDefaultPromo = promotions.length === 0;
   const recommendedItem = menuItems[recommendedIndex] || fallbackMenuItems[0];
 
@@ -235,13 +238,23 @@ export default function HeroBento() {
     ? "/images/logo.avif"
     : (recommendedItem.imageUrl || imageMap[recommendedItem.name] || "/images/logo.avif");
   const displayHighlight = recommendedItem.highlight || (itemRating >= 5.0 ? "🔥 Top Rated" : "✨ Recommended");
+  const primaryCtaLink = activeSlide?.ctaLink || '/menu';
+  const primaryCtaText = activeSlide?.ctaText || 'Explore Menu';
+  const secondaryCtaLink = primaryCtaLink === '/contact' ? '/menu' : '/contact';
+  const secondaryCtaText = primaryCtaLink === '/contact' ? 'Explore Menu' : 'Reserve a Table';
+  const dishDetailLink =
+    recommendedItem?.id && !String(recommendedItem.id).startsWith('fb-')
+      ? `/menu?item=${encodeURIComponent(recommendedItem.id)}`
+      : '/menu';
 
   return (
-    <section className="hero-bento-section">
+    <section className="hero-bento-section" aria-label="Featured highlights">
+      <CornerLeaves variant="hero" />
+
       <div className="hero-bento-grid">
-        
-        {/* ==================== ROW 1: WELCOME BANNER (FULL WIDTH) ==================== */}
-        <div className="bento-card bento-card--hero-slides">
+
+        {/* ==================== LEFT STAGE: WELCOME HERO (FULL HEIGHT) ==================== */}
+        <article className="bento-card bento-card--hero-slides">
           {/* Background Media (Video/Image) */}
           {activeSlide && (
             <div className="hero-slide-bg-media">
@@ -262,7 +275,7 @@ export default function HeroBento() {
                   src={activeSlide.imageUrl || "/images/dragon-roll.avif"}
                   alt={activeSlide.title || "Hero Background"}
                   className="hero-slide-media"
-                  onError={(e) => { 
+                  onError={(e) => {
                     if (e.target.src !== '/images/logo.avif') {
                       e.target.src = '/images/logo.avif';
                       e.target.style.opacity = '0.20';
@@ -276,6 +289,9 @@ export default function HeroBento() {
             </div>
           )}
 
+          {/* Subtle ambient Japanese calligraphy watermark */}
+          <span className="hero-slide__kanji-watermark" aria-hidden="true">京都</span>
+
           {/* Branded spinner — shown while video buffers OR slides data is loading */}
           {(slidesLoading || videoLoading) && (
             <div className="hero-video-spinner" aria-label="Loading Kyō-To experience" role="status">
@@ -288,45 +304,58 @@ export default function HeroBento() {
 
           {!slidesLoading && (
             <div className="hero-slide-content">
-              <div>
+              <div className="hero-slide__top">
                 <span className="hero-slide__tagline">{parseFormattedText(activeSlide?.tagline || 'Contemporary Japanese Cuisine')}</span>
-                <h1 className="hero-slide__title">{parseFormattedText(activeSlide?.title || 'Welcome to Kyō-To')}</h1>
-                <p className="hero-slide__subtitle">{parseFormattedText(activeSlide?.subtitle || 'Japanese Asian Contemporary Cuisine')}</p>
               </div>
 
-              <div className="hero-slide__footer">
-                <Link to={activeSlide?.ctaLink || '/menu'} className="hero-slide__cta">
-                  <span>{activeSlide?.ctaText || 'Explore Menu'}</span>
-                  <ChevronRight size={14} />
-                </Link>
+              <div className="hero-slide__main">
+                <h1 className="hero-slide__title">{parseFormattedText(activeSlide?.title || 'Welcome to Kyō-To')}</h1>
+                <p className="hero-slide__subtitle">{parseFormattedText(activeSlide?.subtitle || 'Japanese Asian Contemporary Cuisine')}</p>
 
-                {activeSlides.length > 1 && (
-                  <div className="promo-dots">
-                    {activeSlides.map((_, idx) => (
-                      <span
-                        key={idx}
-                        className={`promo-dot ${idx === currentSlideIndex ? 'promo-dot--active' : ''}`}
-                        onClick={() => setCurrentSlideIndex(idx)}
-                      />
-                    ))}
+                <div className="hero-slide__footer">
+                  <div className="hero-slide__actions">
+                    <Link to={primaryCtaLink} className="hero-slide__cta">
+                      <span>{primaryCtaText}</span>
+                      <ChevronRight size={14} />
+                    </Link>
+                    <Link to={secondaryCtaLink} className="hero-slide__cta hero-slide__cta--secondary">
+                      <span>{secondaryCtaText}</span>
+                    </Link>
                   </div>
-                )}
+
+                  {activeSlides.length > 1 && (
+                    <div className="promo-dots" role="tablist" aria-label="Hero slides">
+                      {activeSlides.map((slide, idx) => (
+                        <button
+                          key={slide.id || idx}
+                          type="button"
+                          role="tab"
+                          aria-selected={idx === safeSlideIndex}
+                          aria-label={`Show slide ${idx + 1}`}
+                          className={`promo-dot ${idx === safeSlideIndex ? 'promo-dot--active' : ''}`}
+                          onClick={() => setCurrentSlideIndex(idx)}
+                        />
+                      ))}
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           )}
-        </div>
+        </article>
 
-        {/* ==================== ROW 2 LEFT: PROMOTIONS ==================== */}
-        <div className="bento-card bento-card--promotions" style={{ position: 'relative' }}>
-          {/* Background Media for empty state fallback banner (placed as direct child to cover entire card padding) */}
+        {/* ==================== RIGHT TOP: PROMOTIONS ==================== */}
+        <article className="bento-card bento-card--promotions">
+          {/* Background Media for empty state fallback banner */}
           {!promoLoading && isDefaultPromo && (
             <div className="hero-slide-bg-media">
               <img
                 src="/images/sashimi-platter.avif"
-                alt="Stay Tuned Background"
-                className="hero-slide-media"
-                style={{ filter: 'brightness(0.35)' }}
+                alt=""
+                aria-hidden="true"
+                className="hero-slide-media hero-slide-media--promo"
               />
+              <div className="promo-slide-media-overlay" />
             </div>
           )}
 
@@ -340,15 +369,13 @@ export default function HeroBento() {
                   loop
                   muted
                   playsInline
-                  className="hero-slide-media"
-                  style={{ filter: 'brightness(0.35)', objectFit: "cover", width: "100%", height: "100%" }}
+                  className="hero-slide-media hero-slide-media--promo"
                 />
               ) : (
                 <img
                   src={activePromo.imageUrl}
                   alt={activePromo.title || "Promotion Background"}
-                  className="hero-slide-media"
-                  style={{ filter: 'brightness(0.35)' }}
+                  className="hero-slide-media hero-slide-media--promo"
                   onError={(e) => {
                     if (e.target.src !== '/images/logo.avif') {
                       e.target.src = '/images/logo.avif';
@@ -360,6 +387,7 @@ export default function HeroBento() {
                   }}
                 />
               )}
+              <div className="promo-slide-media-overlay" />
             </div>
           )}
 
@@ -371,29 +399,35 @@ export default function HeroBento() {
               <span className="bento-card-spinner__label">LOADING KYŌ-TO EXPERIENCE…</span>
             </div>
           ) : (
-            <div className="promo-slide" style={{ height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', zIndex: 10 }}>
-              <div className="promo-slide__header" style={{ position: 'relative', zIndex: 10, textShadow: '0 2px 8px rgba(0, 0, 0, 0.85)' }}>
+            <div className="promo-slide">
+              <div className="promo-slide__header">
                 <div>
                   <span className="promo-slide__badge">{activePromo?.badge || "Special Offer"}</span>
-                  <h3 className="promo-slide__title" style={{ textShadow: '0 2px 4px rgba(0, 0, 0, 0.8)' }}>{activePromo?.title}</h3>
-                  <p className="promo-slide__desc" style={{ textShadow: '0 1px 3px rgba(0, 0, 0, 0.8)' }}>{activePromo?.description}</p>
+                  <h2 className="promo-slide__title">{activePromo?.title}</h2>
+                  <p className="promo-slide__desc">{activePromo?.description}</p>
                 </div>
               </div>
-              
-              <div className="promo-slide__footer" style={{ position: 'relative', zIndex: 10 }}>
-                {!isDefaultPromo && activePromo?.link && (
+
+              <div className="promo-slide__footer">
+                {!isDefaultPromo && activePromo?.link ? (
                   <Link to={activePromo.link} className="promo-slide__btn">
                     <span>Claim Offer</span>
                     <ChevronRight size={14} />
                   </Link>
+                ) : (
+                  <span />
                 )}
-                
+
                 {activePromotions.length > 1 && (
-                  <div className="promo-dots">
-                    {activePromotions.map((_, idx) => (
-                      <span
-                        key={idx}
-                        className={`promo-dot ${idx === currentPromoIndex ? 'promo-dot--active' : ''}`}
+                  <div className="promo-dots" role="tablist" aria-label="Promotions">
+                    {activePromotions.map((promo, idx) => (
+                      <button
+                        key={promo.id || idx}
+                        type="button"
+                        role="tab"
+                        aria-selected={idx === safePromoIndex}
+                        aria-label={`Show promotion ${idx + 1}`}
+                        className={`promo-dot ${idx === safePromoIndex ? 'promo-dot--active' : ''}`}
                         onClick={() => setCurrentPromoIndex(idx)}
                       />
                     ))}
@@ -402,17 +436,22 @@ export default function HeroBento() {
               </div>
             </div>
           )}
-        </div>
+        </article>
 
-        {/* ==================== ROW 2 RIGHT: DAILY MENU RECOMMENDATION ==================== */}
-        <div className="bento-card bento-card--recommendation">
+        {/* ==================== RIGHT BOTTOM: DAILY MENU RECOMMENDATION ==================== */}
+        <article className="bento-card bento-card--recommendation">
           <div className="recommendation-header">
             <h2>
-              <Award size={18} />
+              <Award size={18} aria-hidden="true" />
               <span>Recommended Menu</span>
             </h2>
-            <button className="btn-shuffle-recommendation" onClick={handleShuffleRecommendation} aria-label="Show another dish recommendation">
-              <RefreshCw size={10} style={{ marginRight: '4px' }} />
+            <button
+              type="button"
+              className="btn-shuffle-recommendation"
+              onClick={handleShuffleRecommendation}
+              aria-label="Show another dish recommendation"
+            >
+              <RefreshCw size={12} aria-hidden="true" />
               <span>Suggest Another</span>
             </button>
           </div>
@@ -431,7 +470,7 @@ export default function HeroBento() {
                   <span className="recommendation-badge">{displayHighlight}</span>
                   <h3 className="recommendation-name">{recommendedItem.name}</h3>
                   <div className="recommendation-rating">
-                    <div className="recommendation-stars">
+                    <div className="recommendation-stars" aria-hidden="true">
                       {[1, 2, 3, 4, 5].map((s) => (
                         <Star
                           key={s}
@@ -479,13 +518,13 @@ export default function HeroBento() {
           )}
 
           <div className="recommendation-footer">
-            <span className="recommendation-price">{displayPrice || "€--" }</span>
-            <Link to="/menu" className="recommendation-cta">
+            <span className="recommendation-price">{displayPrice || "€--"}</span>
+            <Link to={dishDetailLink} className="recommendation-cta">
               <span>View Dish Details</span>
-              <ChevronRight size={12} />
+              <ChevronRight size={12} aria-hidden="true" />
             </Link>
           </div>
-        </div>
+        </article>
 
       </div>
 

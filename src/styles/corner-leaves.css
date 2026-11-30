@@ -1,0 +1,124 @@
+/* ==========================================================================
+   KYOTO SUSHI CATANIA — Subtle Corner Palm Leaves
+   Shared decorative background layer for Hero & Footer dark surfaces
+   ========================================================================== */
+
+.corner-leaves {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  z-index: 0;
+}
+
+.corner-leaves__item {
+  position: absolute;
+  height: auto;
+  object-fit: contain;
+  mix-blend-mode: screen;
+  -webkit-mask-image: radial-gradient(ellipse 94% 94% at 0% 0%, #000 55%, transparent 96%);
+  mask-image: radial-gradient(ellipse 94% 94% at 0% 0%, #000 55%, transparent 96%);
+  will-change: opacity;
+}
+
+/* --- Hero Variant: Subtle botanical fronds anchored to corners --- */
+.corner-leaves--hero .corner-leaves__item--tl {
+  top: -8px;
+  left: -8px;
+  width: clamp(240px, 32vw, 464px);
+  opacity: 0.68;
+}
+
+.corner-leaves--hero .corner-leaves__item--tr {
+  top: -16px;
+  right: -16px;
+  width: clamp(184px, 24vw, 352px);
+  transform: scaleX(-1);
+  opacity: 0.46;
+}
+
+.corner-leaves--hero .corner-leaves__item--bl {
+  bottom: 48px;
+  left: -16px;
+  width: clamp(184px, 24vw, 344px);
+  transform: scaleY(-1);
+  opacity: 0.44;
+}
+
+.corner-leaves--hero .corner-leaves__item--br {
+  bottom: 40px;
+  right: -8px;
+  width: clamp(240px, 31vw, 448px);
+  transform: scale(-1, -1);
+  opacity: 0.64;
+}
+
+/* --- Footer Variant: Matching subtle corner fronds --- */
+.corner-leaves--footer .corner-leaves__item--tl {
+  top: -8px;
+  left: -8px;
+  width: clamp(192px, 25vw, 368px);
+  opacity: 0.56;
+}
+
+.corner-leaves--footer .corner-leaves__item--tr {
+  top: -12px;
+  right: -12px;
+  width: clamp(152px, 20vw, 288px);
+  transform: scaleX(-1);
+  opacity: 0.38;
+}
+
+.corner-leaves--footer .corner-leaves__item--bl {
+  bottom: -12px;
+  left: -12px;
+  width: clamp(152px, 20vw, 288px);
+  transform: scaleY(-1);
+  opacity: 0.38;
+}
+
+.corner-leaves--footer .corner-leaves__item--br {
+  bottom: -8px;
+  right: -8px;
+  width: clamp(200px, 26vw, 384px);
+  transform: scale(-1, -1);
+  opacity: 0.6;
+}
+
+/* --- Responsive Mobile Scaling --- */
+@media (max-width: 768px) {
+  .corner-leaves--hero .corner-leaves__item--tl {
+    width: clamp(200px, 52vw, 280px);
+    opacity: 0.62;
+  }
+
+  .corner-leaves--hero .corner-leaves__item--tr {
+    width: clamp(152px, 40vw, 216px);
+    opacity: 0.42;
+  }
+
+  .corner-leaves--hero .corner-leaves__item--bl {
+    bottom: 32px;
+    width: clamp(152px, 40vw, 216px);
+    opacity: 0.4;
+  }
+
+  .corner-leaves--hero .corner-leaves__item--br {
+    bottom: 24px;
+    width: clamp(192px, 50vw, 272px);
+    opacity: 0.58;
+  }
+
+  .corner-leaves--footer .corner-leaves__item--tl,
+  .corner-leaves--footer .corner-leaves__item--br {
+    width: clamp(176px, 46vw, 248px);
+    opacity: 0.52;
+  }
+
+  .corner-leaves--footer .corner-leaves__item--tr,
+  .corner-leaves--footer .corner-leaves__item--bl {
+    width: clamp(136px, 36vw, 192px);
+    opacity: 0.36;
+  }
+}

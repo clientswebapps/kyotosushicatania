@@ -47,6 +47,21 @@
   --color-border: #e5e5e5;
   --color-border-light: rgba(0, 0, 0, 0.06);
 
+  /* Colors — Dark Sections (Hero & Footer) */
+  --color-hero-bg: #0d0d0d;
+  --color-hero-card-bg: rgba(16, 16, 18, 0.78);
+  --color-hero-card-solid: #111113;
+  --color-hero-surface-border: rgba(255, 255, 255, 0.08);
+  --color-hero-surface-hover: rgba(255, 255, 255, 0.14);
+  --color-hero-text: #f5f0e8;
+  --color-hero-text-muted: rgba(245, 240, 232, 0.72);
+  --color-hero-text-subtle: rgba(245, 240, 232, 0.52);
+  --color-hero-ink-dark: #050506;
+  --color-hero-overlay-top: rgba(13, 13, 13, 0.34);
+  --color-hero-overlay-mid: rgba(13, 13, 13, 0.62);
+  --color-hero-overlay-bottom: rgba(13, 13, 13, 0.92);
+  --color-hero-spinner-backdrop: rgba(13, 13, 13, 0.84);
+
   /* Typography */
   --font-heading: 'Cormorant Garamond', serif;
   --font-body: 'DM Sans', sans-serif;

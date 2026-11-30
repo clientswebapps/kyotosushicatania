@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Clock } from 'lucide-react';
 import { generateRoundWavyPath } from '../../utils/wavyPath';
 import { OPENING_HOURS_DISPLAY } from '../../config/openingHours';
+import CornerLeaves from '../common/CornerLeaves';
 import '../../styles/footer.css';
 
 const quickLinks = [
@@ -14,6 +15,9 @@ const quickLinks = [
 const Footer = () => {
   return (
     <footer className="footer" id="footer">
+      {/* Subtle matching corner palm leaves */}
+      <CornerLeaves variant="footer" />
+
       {/* Top wiggly rounded cutout */}
       <div className="footer__wave-cutout" aria-hidden="true">
         <svg viewBox="0 0 1440 120" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
