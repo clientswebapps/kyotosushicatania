@@ -13,30 +13,33 @@ const Admin = lazy(() => import("./pages/Admin"));
 import ScrollToTop from "./components/ScrollToTop";
 import AnalyticsTracker from "./components/AnalyticsTracker";
 import WavyClipDefs from "./components/WavyClipDefs";
+import { ReservationModalProvider } from "./context/ReservationModalContext";
 import "./styles/index.css";
 
 function App() {
   return (
     <Router>
-      <WavyClipDefs />
-      <ScrollToTop />
-      <AnalyticsTracker />
-      <Routes>
-        <Route path="/" element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="menu" element={<Menu />} />
-          <Route path="about" element={<About />} />
-          <Route path="contact" element={<Contact />} />
-          <Route path="privacy-policy" element={<PrivacyPolicy />} />
-          <Route path="terms-of-service" element={<TermsOfService />} />
-          <Route path="admin" element={
-            <Suspense fallback={<div className="admin-loading-container"><div className="menu-loading-spinner"></div></div>}>
-              <Admin />
-            </Suspense>
-          } />
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
+      <ReservationModalProvider>
+        <WavyClipDefs />
+        <ScrollToTop />
+        <AnalyticsTracker />
+        <Routes>
+          <Route path="/" element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="menu" element={<Menu />} />
+            <Route path="about" element={<About />} />
+            <Route path="contact" element={<Contact />} />
+            <Route path="privacy-policy" element={<PrivacyPolicy />} />
+            <Route path="terms-of-service" element={<TermsOfService />} />
+            <Route path="admin" element={
+              <Suspense fallback={<div className="admin-loading-container"><div className="menu-loading-spinner"></div></div>}>
+                <Admin />
+              </Suspense>
+            } />
+            <Route path="*" element={<NotFound />} />
+          </Route>
+        </Routes>
+      </ReservationModalProvider>
     </Router>
   );
 }

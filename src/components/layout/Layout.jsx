@@ -3,6 +3,7 @@ import Navbar from './Navbar';
 import Footer from './Footer';
 import WhatsAppButton from '../common/WhatsAppButton';
 import PWAInstallPromo from '../common/PWAInstallPromo';
+import ReservationModal from '../common/ReservationModal';
 
 const Layout = () => {
   const location = useLocation();
@@ -16,6 +17,7 @@ const Layout = () => {
         <Outlet />
       </div>
       {!isHome && <Footer />}
+      {!isAdmin && <ReservationModal />}
       {!isAdmin && <WhatsAppButton />}
       {!isAdmin && <PWAInstallPromo />}
     </>

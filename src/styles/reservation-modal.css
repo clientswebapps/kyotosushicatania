@@ -1,0 +1,218 @@
+/* ==========================================================================
+   KYOTO SUSHI CATANIA — Reservation Modal
+   Works cleanly on both Desktop (centered dialog) and Mobile (bottom sheet)
+   ========================================================================== */
+
+.reservation-modal-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1200; /* Above Navbar (1002), WhatsApp (999), and Footer (950) */
+  background: rgba(5, 5, 6, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  box-sizing: border-box;
+}
+
+.reservation-modal-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 576px; /* 72 * 8px */
+  max-height: 90dvh;
+  background: var(--color-bg);
+  color: var(--color-text);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-modal);
+  border: 1px solid var(--color-border);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.reservation-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 24px 24px 16px 24px;
+  background: var(--color-bg);
+  border-bottom: 1px solid var(--color-border-light);
+  flex-shrink: 0;
+}
+
+.reservation-modal-header-text {
+  min-width: 0;
+}
+
+.reservation-modal-eyebrow {
+  display: block;
+  font-family: var(--font-body);
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--color-brand-gold);
+  margin-bottom: 4px;
+}
+
+.reservation-modal-title {
+  font-family: var(--font-heading);
+  font-size: 28px;
+  font-weight: 600;
+  color: var(--color-text);
+  line-height: 1.15;
+  margin: 0 0 4px 0;
+}
+
+.reservation-modal-subtitle {
+  font-family: var(--font-body);
+  font-size: 14px;
+  color: var(--color-text-secondary);
+  margin: 0;
+}
+
+.reservation-modal-close {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color var(--transition-fast), color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.reservation-modal-close:hover {
+  background: var(--color-brand-red);
+  border-color: var(--color-brand-red);
+  color: var(--color-white);
+}
+
+/* Compact Opening Hours Reminder Strip */
+.reservation-modal-hours {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 24px;
+  background: var(--color-bg-elevated);
+  border-bottom: 1px solid var(--color-border-light);
+  flex-shrink: 0;
+}
+
+.reservation-modal-hours-icon {
+  color: var(--color-brand-gold);
+  margin-top: 2px;
+  flex-shrink: 0;
+}
+
+.reservation-modal-hours-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+  font-family: var(--font-body);
+  font-size: 12px;
+  color: var(--color-text-secondary);
+  line-height: 1.4;
+}
+
+.reservation-modal-hours-pill strong {
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+/* Scrollable Form Body */
+.reservation-modal-body {
+  padding: 24px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  flex: 1 1 auto;
+}
+
+.reservation-success-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 24px;
+}
+
+.reservation-close-secondary-btn {
+  padding: 12px 24px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-elevated);
+  color: var(--color-text);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.reservation-close-secondary-btn:hover {
+  background: var(--color-bg-card-hover);
+  border-color: var(--color-text-muted);
+}
+
+/* ==========================================================================
+   Responsive — Mobile Bottom-Sheet Experience (≤ 768px)
+   ========================================================================== */
+@media (max-width: 768px) {
+  .reservation-modal-overlay {
+    padding: 0;
+    align-items: flex-end;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .reservation-modal-dialog {
+    max-width: 100%;
+    max-height: 92dvh;
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-bottom: none;
+  }
+
+  .reservation-modal-header {
+    padding: 20px 16px 16px 16px;
+  }
+
+  .reservation-modal-title {
+    font-size: 24px;
+  }
+
+  .reservation-modal-subtitle {
+    font-size: 13px;
+  }
+
+  .reservation-modal-hours {
+    padding: 12px 16px;
+  }
+
+  .reservation-modal-body {
+    padding: 20px 16px calc(24px + env(safe-area-inset-bottom, 0px)) 16px;
+  }
+
+  /* Prevent iOS Safari zoom on input focus */
+  .reservation-modal-body .reservation-form input,
+  .reservation-modal-body .reservation-form select,
+  .reservation-modal-body .reservation-form textarea,
+  .reservation-modal-body .custom-datepicker-trigger {
+    font-size: 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reservation-modal-close,
+  .reservation-close-secondary-btn {
+    transition: none !important;
+  }
+}

@@ -4,6 +4,7 @@ import { Star, Award, RefreshCw, ChevronRight } from 'lucide-react';
 import { useCollection } from '../../hooks/useFirestore';
 import { generateRoundWavyPath } from '../../utils/wavyPath';
 import CornerLeaves from '../common/CornerLeaves';
+import { useReservationModal } from '../../context/ReservationModalContext';
 import '../../styles/hero-bento.css';
 
 // Fallback Welcome Slides (Hero Settings) if database is empty
@@ -142,6 +143,8 @@ const formatPrice = (price, price6) => {
 };
 
 export default function HeroBento() {
+  const { openReservationModal } = useReservationModal();
+
   // 1. Fetch Welcome Slides (Left Stage - capped at 3 active slides)
   const { data: dbSlides, loading: slidesLoading } = useCollection('heroSlides', {
     realtime: true,
@@ -238,10 +241,14 @@ export default function HeroBento() {
     ? "/images/logo.avif"
     : (recommendedItem.imageUrl || imageMap[recommendedItem.name] || "/images/logo.avif");
   const displayHighlight = recommendedItem.highlight || (itemRating >= 5.0 ? "🔥 Top Rated" : "✨ Recommended");
+  const isContactRoute = (link) =>
+    typeof link === 'string' && link.trim().replace(/\/+$/, '').toLowerCase() === '/contact';
   const primaryCtaLink = activeSlide?.ctaLink || '/menu';
   const primaryCtaText = activeSlide?.ctaText || 'Explore Menu';
-  const secondaryCtaLink = primaryCtaLink === '/contact' ? '/menu' : '/contact';
-  const secondaryCtaText = primaryCtaLink === '/contact' ? 'Explore Menu' : 'Reserve a Table';
+  const primaryIsContact = isContactRoute(primaryCtaLink);
+  const secondaryCtaLink = primaryIsContact ? '/menu' : '/contact';
+  const secondaryCtaText = primaryIsContact ? 'Explore Menu' : 'Reserve a Table';
+  const secondaryIsContact = isContactRoute(secondaryCtaLink);
   const dishDetailLink =
     recommendedItem?.id && !String(recommendedItem.id).startsWith('fb-')
       ? `/menu?item=${encodeURIComponent(recommendedItem.id)}`
@@ -314,13 +321,35 @@ export default function HeroBento() {
 
                 <div className="hero-slide__footer">
                   <div className="hero-slide__actions">
-                    <Link to={primaryCtaLink} className="hero-slide__cta">
-                      <span>{primaryCtaText}</span>
-                      <ChevronRight size={14} />
-                    </Link>
-                    <Link to={secondaryCtaLink} className="hero-slide__cta hero-slide__cta--secondary">
-                      <span>{secondaryCtaText}</span>
-                    </Link>
+                    {primaryIsContact ? (
+                      <button
+                        type="button"
+                        className="hero-slide__cta"
+                        onClick={openReservationModal}
+                      >
+                        <span>{primaryCtaText}</span>
+                        <ChevronRight size={14} />
+                      </button>
+                    ) : (
+                      <Link to={primaryCtaLink} className="hero-slide__cta">
+                        <span>{primaryCtaText}</span>
+                        <ChevronRight size={14} />
+                      </Link>
+                    )}
+
+                    {secondaryIsContact ? (
+                      <button
+                        type="button"
+                        className="hero-slide__cta hero-slide__cta--secondary"
+                        onClick={openReservationModal}
+                      >
+                        <span>{secondaryCtaText}</span>
+                      </button>
+                    ) : (
+                      <Link to={secondaryCtaLink} className="hero-slide__cta hero-slide__cta--secondary">
+                        <span>{secondaryCtaText}</span>
+                      </Link>
+                    )}
                   </div>
 
                   {activeSlides.length > 1 && (

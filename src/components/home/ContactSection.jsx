@@ -1,8 +1,8 @@
 import { motion } from 'framer-motion';
 import { MapPin, Phone, Clock, Mail } from 'lucide-react';
-import { Link } from 'react-router-dom';
 import FloatingFood from './FloatingFood';
 import { OPENING_HOURS_DISPLAY } from '../../config/openingHours';
+import { useReservationModal } from '../../context/ReservationModalContext';
 
 import '../../styles/contact.css';
 
@@ -54,6 +54,8 @@ const itemVariants = {
 };
 
 const ContactSection = () => {
+  const { openReservationModal } = useReservationModal();
+
   return (
     <section className="contact onboarding-section--flexible" id="contact-us">
       <FloatingFood
@@ -149,9 +151,13 @@ const ContactSection = () => {
         viewport={{ once: true }}
         transition={{ duration: 0.5, delay: 0.3 }}
       >
-        <Link to="/contact" className="contact__cta-btn">
+        <button
+          type="button"
+          className="contact__cta-btn"
+          onClick={openReservationModal}
+        >
           Reserve Your Table
-        </Link>
+        </button>
       </motion.div>
 
     </section>

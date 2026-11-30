@@ -325,23 +325,34 @@
 }
 
 .custom-datepicker-trigger:hover,
-.custom-datepicker-trigger:focus {
+.custom-datepicker-trigger:focus,
+.custom-datepicker-trigger.is-open {
   border-color: var(--color-brand-gold);
   outline: none;
 }
 
-.calendar-popover {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 320px;
-  background: var(--color-bg-elevated);
+.form-row--datetime .form-group--date {
+  order: 1;
+}
+
+.form-row--datetime .form-group--time {
+  order: 2;
+}
+
+.calendar-inline-panel {
+  grid-column: 1 / -1;
+  order: 3;
+  width: 100%;
+  max-width: 100%;
+  background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-md);
   padding: 16px;
-  box-shadow: var(--shadow-modal);
-  z-index: 100;
-  margin-top: 8px;
+  box-shadow: var(--shadow-card);
+  margin-top: -8px;
+  margin-bottom: 16px;
+  box-sizing: border-box;
+  touch-action: pan-y;
 }
 
 .calendar-popover-header {
@@ -352,19 +363,26 @@
 }
 
 .cal-nav-btn {
-  background: transparent;
-  border: none;
+  width: 36px;
+  height: 36px;
+  background: var(--color-bg-elevated);
+  border: 1px solid var(--color-border-light);
   color: var(--color-brand-gold);
-  font-size: 18px;
-  font-weight: bold;
   cursor: pointer;
-  padding: 4px 8px;
-  border-radius: 4px;
-  transition: background var(--transition-fast);
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color var(--transition-fast), opacity var(--transition-fast);
 }
 
-.cal-nav-btn:hover {
+.cal-nav-btn:hover:not(:disabled) {
   background: var(--color-brand-gold-subtle);
+}
+
+.cal-nav-btn:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
 }
 
 .cal-current-month {
@@ -373,11 +391,12 @@
   font-weight: 600;
   color: var(--color-text);
   text-transform: capitalize;
+  text-align: center;
 }
 
 .calendar-popover-weekdays {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   text-align: center;
   margin-bottom: 8px;
 }
@@ -390,7 +409,7 @@
 
 .calendar-popover-days {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 4px;
 }
 
@@ -403,7 +422,10 @@
 
 .cal-day-btn {
   width: 100%;
+  min-width: 0;
+  max-height: 44px;
   aspect-ratio: 1/1;
+  margin: 0 auto;
   border-radius: 50%;
   display: flex;
   align-items: center;
@@ -413,7 +435,26 @@
   cursor: pointer;
   background: transparent;
   border: none;
-  transition: all var(--transition-fast);
+  transition: background-color var(--transition-fast), color var(--transition-fast);
+}
+
+@media (max-width: 768px) {
+  .form-row--datetime .form-group--date {
+    order: 1;
+  }
+
+  .form-row--datetime .calendar-inline-panel {
+    order: 2;
+    padding: 12px;
+  }
+
+  .form-row--datetime .form-group--time {
+    order: 3;
+  }
+
+  .cal-day-btn {
+    font-size: 13px;
+  }
 }
 
 .cal-day-btn:hover {
@@ -509,6 +550,23 @@
   background-color: var(--color-brand-red-subtle);
   border-radius: var(--radius-sm);
   border: 1px solid rgba(200, 16, 46, 0.2);
+}
+
+.reservation-form label {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.reservation-form .form-error {
+  color: var(--color-brand-red);
+  background-color: var(--color-brand-red-subtle);
+  border: 1px solid var(--color-brand-red);
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  line-height: 1.45;
+  margin-bottom: 16px;
 }
 
 @media (prefers-reduced-motion: reduce) {

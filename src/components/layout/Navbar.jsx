@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Menu, X, Phone } from 'lucide-react';
+import { useReservationModal } from '../../context/ReservationModalContext';
 import '../../styles/navbar.css';
 
 const navLinks = [
@@ -15,6 +16,7 @@ const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const { isOpen: isReservationModalOpen, openReservationModal } = useReservationModal();
 
   useEffect(() => {
     const handleScroll = () => {
@@ -34,15 +36,17 @@ const Navbar = () => {
   }, [location.pathname]);
 
   useEffect(() => {
-    if (mobileOpen) {
+    if (mobileOpen || isReservationModalOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
     }
     return () => {
-      document.body.style.overflow = '';
+      if (!isReservationModalOpen) {
+        document.body.style.overflow = '';
+      }
     };
-  }, [mobileOpen]);
+  }, [mobileOpen, isReservationModalOpen]);
 
   const isActive = (path) => {
     if (path === '/') return location.pathname === '/';
@@ -91,9 +95,13 @@ const Navbar = () => {
             </ul>
 
             <div className="navbar__reserve">
-              <Link to="/contact" className="navbar__reserve-btn">
+              <button
+                type="button"
+                className="navbar__reserve-btn"
+                onClick={openReservationModal}
+              >
                 Reserve
-              </Link>
+              </button>
             </div>
 
             <button
@@ -137,13 +145,16 @@ const Navbar = () => {
                 </ul>
                 
                 <div className="navbar__mobile-footer">
-                  <Link
-                    to="/contact"
+                  <button
+                    type="button"
                     className="navbar__reserve-btn navbar__reserve-btn--mobile"
-                    onClick={() => setMobileOpen(false)}
+                    onClick={() => {
+                      setMobileOpen(false);
+                      openReservationModal();
+                    }}
                   >
                     Reserve a Table
-                  </Link>
+                  </button>
                   
                   <div className="navbar__mobile-socials">
                     <a
