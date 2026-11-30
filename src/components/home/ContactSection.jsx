@@ -2,6 +2,7 @@ import { motion } from 'framer-motion';
 import { MapPin, Phone, Clock, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import FloatingFood from './FloatingFood';
+import { OPENING_HOURS_DISPLAY } from '../../config/openingHours';
 
 import '../../styles/contact.css';
 
@@ -30,10 +31,7 @@ const contactInfo = [
   },
 ];
 
-const hours = [
-  { days: 'Monday - Friday', times: '18:00 - 23:30' },
-  { days: 'Saturday & Sunday', times: '12:30 - 15:00 | 18:00 - 23:30' },
-];
+const hours = OPENING_HOURS_DISPLAY;
 
 const containerVariants = {
   hidden: { opacity: 0 },
@@ -118,7 +116,7 @@ const ContactSection = () => {
               {hours.map((h) => (
                 <li key={h.days} className="contact__hours-item">
                   <span className="contact__hours-day">{h.days}</span>
-                  <span className="contact__hours-time">{h.times}</span>
+                  <span className={`contact__hours-time ${h.isClosed ? 'contact__hours-closed' : ''}`}>{h.times}</span>
                 </li>
               ))}
             </ul>

@@ -6,6 +6,11 @@ import { useCollection, useAddDocument } from "../hooks/useFirestore";
 import { collection, query, where, getDocs } from "firebase/firestore";
 import { db } from "../firebase/config";
 import FloatingFood from "../components/home/FloatingFood";
+import {
+  OPENING_HOURS_DISPLAY,
+  isWeeklyClosedDate,
+  parseLocalDate,
+} from "../config/openingHours";
 import "../styles/contact.css";
 
 const validateReservationTime = (dateStr, timeStr, closedDatesMap = {}) => {
@@ -13,9 +18,20 @@ const validateReservationTime = (dateStr, timeStr, closedDatesMap = {}) => {
     return `Kyō-To è chiuso in questa data (${closedDatesMap[dateStr]}). Ti invitiamo a selezionare un'altra data.`;
   }
 
-  const selectedDate = new Date(dateStr);
+  const selectedDate = parseLocalDate(dateStr);
+  if (!selectedDate) {
+    return "Please select a valid date.";
+  }
   const dayOfWeek = selectedDate.getDay(); // 0 is Sunday, 1 is Monday, etc.
-  
+
+  if (isWeeklyClosedDate(selectedDate)) {
+    return "Kyō-To is closed on Tuesdays (weekly day off). Please select another date.";
+  }
+
+  if (!timeStr || !timeStr.includes(":")) {
+    return "Please select a valid time.";
+  }
+
   // Convert selected time "HH:MM" to a value we can compare (e.g. 18.5 for 18:30)
   const [hours, minutes] = timeStr.split(":").map(Number);
   const timeVal = hours + minutes / 60;
@@ -23,14 +39,12 @@ const validateReservationTime = (dateStr, timeStr, closedDatesMap = {}) => {
   // Check if date is in the past
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const targetDate = new Date(dateStr);
-  targetDate.setHours(0, 0, 0, 0);
   
-  if (targetDate < today) {
+  if (selectedDate < today) {
     return "The selected date is in the past. Please select a valid date.";
   }
   
-  if (targetDate.getTime() === today.getTime()) {
+  if (selectedDate.getTime() === today.getTime()) {
     const now = new Date();
     const nowHours = now.getHours();
     const nowMinutes = now.getMinutes();
@@ -40,10 +54,10 @@ const validateReservationTime = (dateStr, timeStr, closedDatesMap = {}) => {
     }
   }
 
-  // Monday - Friday Opening Hours: 18:00 - 23:30 (18.0 to 23.5)
+  // Monday, Wednesday - Friday Opening Hours: 18:00 - 23:30 (18.0 to 23.5)
   if (dayOfWeek >= 1 && dayOfWeek <= 5) {
     if (timeVal < 18.0 || timeVal > 23.5) {
-      return "From Monday to Friday, Kyō-To is only open for dinner from 18:00 to 23:30.";
+      return "On Monday and Wednesday to Friday, Kyō-To is only open for dinner from 18:00 to 23:30.";
     }
   } else {
     // Saturday & Sunday Opening Hours: 12:30 - 15:00 (12.5 to 15.0) AND 18:00 - 23:30 (18.0 to 23.5)
@@ -77,7 +91,8 @@ const formatDateLabel = (dateStr) => {
 
 const getTimeSlots = (dateStr, closedDatesMap = {}) => {
   if (!dateStr || (closedDatesMap && closedDatesMap[dateStr])) return [];
-  const selectedDate = new Date(dateStr);
+  const selectedDate = parseLocalDate(dateStr);
+  if (!selectedDate || isWeeklyClosedDate(selectedDate)) return [];
   const dayOfWeek = selectedDate.getDay(); // 0 is Sunday, 1 is Monday, etc.
   
   const lunchSlots = ["12:30", "13:00", "13:30", "14:00", "14:30"];
@@ -359,8 +374,16 @@ export default function Contact() {
               <Clock size={24} className="contact-icon" />
               <div>
                 <h3>Hours</h3>
-                <p>Monday - Friday: 18:00 - 23:30</p>
-                <p>Saturday &amp; Sunday: 12:30 - 15:00 | 18:00 - 23:30</p>
+                {OPENING_HOURS_DISPLAY.map((h) => (
+                  <p key={h.days}>
+                    {h.days}:{" "}
+                    {h.isClosed ? (
+                      <span className="contact__hours-closed">{h.times}</span>
+                    ) : (
+                      h.times
+                    )}
+                  </p>
+                ))}
               </div>
             </div>
           </div>
@@ -486,25 +509,32 @@ export default function Contact() {
                           const dayStr = formatDateString(day);
                           const holidayReason = closedDatesMap[dayStr];
                           const isHoliday = !!holidayReason;
+                          const isWeeklyClosed = isWeeklyClosedDate(day);
+                          const isClosed = isHoliday || isWeeklyClosed;
 
                           const today = new Date();
                           today.setHours(0,0,0,0);
                           const isPast = day < today;
                           const isSelected = formData.date === dayStr;
                           const isToday = dayStr === formatDateString(new Date());
-                          const isDisabled = isPast || isHoliday;
+                          const isDisabled = isPast || isClosed;
+                          const closedTitle = isHoliday
+                            ? `Chiuso: ${holidayReason}`
+                            : isWeeklyClosed
+                              ? "Chiuso: Giorno di riposo settimanale"
+                              : undefined;
                           
                           return (
                             <button
                               key={day.getTime()}
                               type="button"
                               disabled={isDisabled}
-                              title={isHoliday ? `Chiuso: ${holidayReason}` : undefined}
-                              className={`cal-day-btn ${isPast ? "past" : ""} ${isHoliday ? "holiday" : ""} ${isSelected ? "selected" : ""} ${isToday ? "today" : ""}`}
+                              title={closedTitle}
+                              className={`cal-day-btn ${isPast ? "past" : ""} ${!isPast && isClosed ? "holiday" : ""} ${isSelected ? "selected" : ""} ${isToday ? "today" : ""}`}
                               onClick={() => handleSelectDate(day)}
                             >
                               <span>{day.getDate()}</span>
-                              {isHoliday && <span className="cal-holiday-indicator" aria-hidden="true"></span>}
+                              {!isPast && isClosed && <span className="cal-holiday-indicator" aria-hidden="true"></span>}
                             </button>
                           );
                         })}
@@ -522,9 +552,12 @@ export default function Contact() {
                     </div>
                   )}
 
-                  {formData.date && closedDatesMap[formData.date] && (
+                  {formData.date && (closedDatesMap[formData.date] || isWeeklyClosedDate(formData.date)) && (
                     <p className="res-closed-notice">
-                      ⚠️ Siamo chiusi in questa data ({closedDatesMap[formData.date]}). Seleziona un'altra data.
+                      ⚠️{" "}
+                      {closedDatesMap[formData.date]
+                        ? `Siamo chiusi in questa data (${closedDatesMap[formData.date]}). Seleziona un'altra data.`
+                        : "Siamo chiusi il martedì (giorno di riposo settimanale). Seleziona un'altra data."}
                     </p>
                   )}
                 </div>
@@ -538,7 +571,7 @@ export default function Contact() {
                     value={formData.time}
                     onChange={handleChange}
                     required
-                    disabled={!formData.date || !!closedDatesMap[formData.date]}
+                    disabled={!formData.date || !!closedDatesMap[formData.date] || isWeeklyClosedDate(formData.date)}
                   >
                     <option value="">Select a time...</option>
                     {formData.date && getTimeSlots(formData.date, closedDatesMap).map((slot) => (

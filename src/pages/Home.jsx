@@ -7,6 +7,7 @@ import ContactSection from "../components/home/ContactSection";
 import Footer from "../components/layout/Footer";
 import SectionDivider from "../components/home/SectionDivider";
 import FloatingFood from "../components/home/FloatingFood";
+import { OPENING_HOURS_SCHEMA } from "../config/openingHours";
 import '../styles/onboarding.css';
 import '../styles/floating-food.css';
 
@@ -36,20 +37,7 @@ export default function Home() {
     },
     "servesCuisine": "Japanese, Sushi, Asian Contemporary",
     "priceRange": "$$",
-    "openingHoursSpecification": [
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
-        "opens": "18:00",
-        "closes": "23:30"
-      },
-      {
-        "@type": "OpeningHoursSpecification",
-        "dayOfWeek": ["Saturday", "Sunday"],
-        "opens": "12:30",
-        "closes": "15:00"
-      }
-    ],
+    "openingHoursSpecification": OPENING_HOURS_SCHEMA,
     "menu": "https://www.kyotosushicatania.com/menu"
   };
 

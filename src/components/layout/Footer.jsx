@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { Phone, Mail, MapPin, Clock } from 'lucide-react';
 import { generateRoundWavyPath } from '../../utils/wavyPath';
+import { OPENING_HOURS_DISPLAY } from '../../config/openingHours';
 import '../../styles/footer.css';
 
 const quickLinks = [
@@ -81,14 +82,12 @@ const Footer = () => {
           <div>
             <h4 className="footer__hours-title">Opening Hours</h4>
             <ul className="footer__hours-list">
-              <li className="footer__hours-item">
-                <span>Monday - Friday</span>
-                <span>18:00 - 23:30</span>
-              </li>
-              <li className="footer__hours-item">
-                <span>Saturday &amp; Sunday</span>
-                <span>12:30 - 15:00 | 18:00 - 23:30</span>
-              </li>
+              {OPENING_HOURS_DISPLAY.map((h) => (
+                <li key={h.days} className="footer__hours-item">
+                  <span>{h.days}</span>
+                  <span>{h.times}</span>
+                </li>
+              ))}
             </ul>
           </div>
         </div>
